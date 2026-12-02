@@ -1,9 +1,3 @@
-export type MainPageType = {
-  offers: Offer[];
-  city: City;
-  points: Points;
-};
-
 export type CityName =
   | 'Amsterdam'
   | 'Paris'

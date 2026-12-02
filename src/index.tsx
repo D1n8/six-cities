@@ -1,7 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { Provider } from 'react-redux';
 import App from './app';
-import { AMSTERDAM_LOCATION, mockOffers, POINTS } from './mocks/offers';
+import { mockOffers } from './mocks/offers';
+import { store } from './store';
+import { loadOffers } from './store/action';
+
+store.dispatch(loadOffers(mockOffers));
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
@@ -9,6 +14,8 @@ const root = ReactDOM.createRoot(
 
 root.render(
   <React.StrictMode>
-    <App offers={mockOffers} city={AMSTERDAM_LOCATION} points={POINTS} />
+    <Provider store={store}>
+      <App />
+    </Provider>
   </React.StrictMode>,
 );

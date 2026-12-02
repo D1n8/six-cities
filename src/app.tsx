@@ -1,4 +1,3 @@
-import type { MainPageType } from './types';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import MainPage from './pages/main-page';
 import LoginPage from './pages/login-page';
@@ -8,14 +7,17 @@ import NotFoundPage from './pages/not-found-page';
 import PrivateRoute from './routes/private-route';
 import { isFavorite } from './entities/favorite/utils/is-favorite';
 import { routes } from './routes/config/routes';
+import { useAppSelector } from './hooks';
 
-function App({ offers, city, points }: MainPageType) {
+function App() {
+  const offers = useAppSelector((state) => state.offers);
+
   return (
     <BrowserRouter>
       <Routes>
         <Route
           path={routes.main.mask}
-          element={<MainPage offers={offers} city={city} points={points} />}
+          element={<MainPage />}
         />
         <Route path={routes.login.mask} element={<LoginPage />} />
         <Route
