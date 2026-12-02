@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import type { Offer } from '../../../../types';
 import { Link } from 'react-router-dom';
 
@@ -8,9 +9,10 @@ type OfferPropType = {
 };
 
 function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
+  const prefix = isNear ? 'near-places' : 'cities';
   return (
     <article
-      className={`${isNear ? 'near-places' : 'cities'}__card place-card`}
+      className={classNames(`${prefix}__card`, 'place-card')}
       onMouseEnter={() => setActiveOfferId(offer.id)}
       onMouseLeave={() => setActiveOfferId(null)}
     >
@@ -20,7 +22,10 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
         </div>
       )}
       <div
-        className={`${isNear ? 'near-places' : 'cities'}__image-wrapper place-card__image-wrapper`}
+        className={classNames(
+          `${prefix}__image-wrapper`,
+          'place-card__image-wrapper',
+        )}
       >
         <Link to={`offer/${offer.id}`}>
           <img
