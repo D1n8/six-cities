@@ -1,8 +1,22 @@
-import type { MainPageType } from '../../types';
+import type { City } from '../../types';
+import CityList from '../../entities/city/ui/city-list';
 import { OfferList } from '../../entities/offer';
 import Map from '../../entities/map/ui/map';
+import { CITIES } from '../../consts';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { changeCity } from '../../store/action';
 
-function MainPage({ offers, city, points }: MainPageType) {
+function MainPage() {
+  const city = useAppSelector((state) => state.city);
+  const allOffers = useAppSelector((state) => state.offers);
+  const dispatch = useAppDispatch();
+  const offers = allOffers.filter((offer) => offer.city.title === city.title);
+  const points = offers.map((offer) => offer.location);
+
+  const handleCityChange = (selectedCity: City) => {
+    dispatch(changeCity(selectedCity));
+  };
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
@@ -48,38 +62,11 @@ function MainPage({ offers, city, points }: MainPageType) {
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
-            <ul className="locations__list tabs__list">
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Paris</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Cologne</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Brussels</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item tabs__item--active">
-                  <span>Amsterdam</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Hamburg</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Dusseldorf</span>
-                </a>
-              </li>
-            </ul>
+            <CityList
+              cities={CITIES}
+              selectedCity={city.title}
+              onCityChange={handleCityChange}
+            />
           </section>
         </div>
 
@@ -87,7 +74,9 @@ function MainPage({ offers, city, points }: MainPageType) {
           <div className="cities__places-container container">
             <section className="cities__places places">
               <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">312 places to stay in Amsterdam</b>
+              <b className="places__found">
+                {offers.length} places to stay in {city.title}
+              </b>
               <form className="places__sorting" action="#" method="get">
                 <span className="places__sorting-caption">Sort by</span>
                 <span className="places__sorting-type">
