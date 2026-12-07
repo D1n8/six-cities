@@ -14,7 +14,7 @@ function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
         <Link to={routes.offer.create(offer.id)}>
           <img
             className="place-card__image"
-            src={offer.images[0]}
+            src={offer.previewImage}
             width="150"
             height="110"
             alt={offer.title}
@@ -46,7 +46,7 @@ function FavoriteCard({ offer }: { offer: FavoriteOffer }) {
         <h2 className="place-card__name">
           <Link to={routes.offer.create(offer.id)}>{offer.title}</Link>
         </h2>
-        <p className="place-card__type">{offer.housingType}</p>
+        <p className="place-card__type">{offer.type}</p>
       </div>
     </article>
   );

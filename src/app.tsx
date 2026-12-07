@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Spinner from './components/spinner';
 import MainPage from './pages/main-page';
 import LoginPage from './pages/login-page';
 import FavoritesPage from './pages/favorites-page';
@@ -11,6 +12,20 @@ import { useAppSelector } from './hooks';
 
 function App() {
   const offers = useAppSelector((state) => state.offers);
+  const isOffersLoading = useAppSelector((state) => state.isOffersLoading);
+  const hasOffersLoadingError = useAppSelector((state) => state.hasOffersLoadingError);
+
+  if (isOffersLoading) {
+    return <Spinner />;
+  }
+
+  if (hasOffersLoadingError) {
+    return (
+      <main className="page__main container">
+        <p role="alert">Could not load offers. Please try again later.</p>
+      </main>
+    );
+  }
 
   return (
     <BrowserRouter>

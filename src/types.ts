@@ -15,20 +15,24 @@ export interface User {
 export interface Offer {
   id: string;
   title: string;
-  housingType: 'apartment' | 'room' | 'house' | 'hotel';
+  type: 'apartment' | 'room' | 'house' | 'hotel';
   price: number;
-  city: City;
-  location: Point;
+  previewImage: string;
+  city: {
+    name: CityName;
+    location: Location;
+  };
+  location: Location;
   isFavorite: boolean;
   isPremium: boolean;
   rating: number;
-  description: string;
-  bedroomsCount: number;
-  guestsMaxCount: number;
-  amenities: string[];
-  author: User;
-  images: string[];
 }
+
+export type Location = {
+  latitude: number;
+  longitude: number;
+  zoom: number;
+};
 
 export interface Review {
   id: string;

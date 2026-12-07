@@ -1,10 +1,27 @@
+import { useParams } from 'react-router-dom';
 import { OfferList, OfferReviewForm } from '../../entities/offer';
 import ReviewList from '../../entities/review/ui/review-list';
 import Map from '../../entities/map/ui';
-import { mockReviews } from '../../mocks/reviews';
-import { AMSTERDAM_LOCATION, POINTS, mockOffers } from '../../mocks/offers';
+import { useAppSelector } from '../../hooks';
 
 function OfferPage() {
+  const { id } = useParams();
+  const offers = useAppSelector((state) => state.offers);
+  const offer = offers.find((item) => item.id === id);
+  const cityOffers = offers.filter((item) => item.city.name === offer?.city.name);
+  const city = offer && {
+    title: offer.city.name,
+    lat: offer.city.location.latitude,
+    lng: offer.city.location.longitude,
+    zoom: offer.city.location.zoom,
+  };
+  const points = cityOffers.map((item) => ({
+    id: item.id,
+    title: item.title,
+    lat: item.location.latitude,
+    lng: item.location.longitude,
+  }));
+
   return (
     <div className="page">
       <header className="header">
@@ -176,12 +193,12 @@ function OfferPage() {
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <ReviewList list={mockReviews} />
+                <ReviewList list={[]} />
                 <OfferReviewForm />
               </section>
             </div>
             <section className="offer__map map">
-              <Map city={AMSTERDAM_LOCATION} points={POINTS} />
+              {city && <Map city={city} points={points} />}
             </section>
           </div>
         </section>
@@ -190,7 +207,7 @@ function OfferPage() {
             <h2 className="near-places__title">
               Other places in the neighbourhood
             </h2>
-            <OfferList offers={mockOffers} isNear />
+            <OfferList offers={cityOffers.filter((item) => item.id !== id)} isNear />
           </section>
         </div>
       </main>
