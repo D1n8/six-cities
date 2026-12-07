@@ -1,16 +1,14 @@
-import { useState } from 'react';
+import classNames from 'classnames';
 import type { Offer } from '../../../../types';
 import OfferCard from '../offer-card';
-import classNames from 'classnames';
 
 type OfferListType = {
   offers: Offer[];
   isNear?: boolean;
+  setActiveOfferId?: (id: string | null) => void;
 };
 
-function OfferList({ offers, isNear }: OfferListType) {
-  const [, setActiveOfferId] = useState<string | null>(null);
-
+function OfferList({ offers, isNear, setActiveOfferId }: OfferListType) {
   return (
     <div
       className={classNames(

@@ -1,16 +1,32 @@
 import { useRef, useEffect } from 'react';
-import { Marker, layerGroup } from 'leaflet';
-import useMap from '../hooks/use-map';
-import { City, Points } from '../../../types';
+import { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import useMap from '../hooks/use-map';
+import type { City, Point } from '../../../types';
+import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../consts';
+
+const defaultIcon = new Icon({
+  iconUrl: URL_MARKER_DEFAULT,
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39],
+});
+
+const activeIcon = new Icon({
+  iconUrl: URL_MARKER_CURRENT,
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39],
+});
+
+type MapPoint = Point & { id?: string };
 
 type MapProps = {
   city: City;
-  points: Points;
+  points: MapPoint[];
+  activeOfferId?: string | null;
 };
 
 function Map(props: MapProps): JSX.Element {
-  const { city, points } = props;
+  const { city, points, activeOfferId = null } = props;
 
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
@@ -25,10 +41,13 @@ function Map(props: MapProps): JSX.Element {
     if (map) {
       const markerLayer = layerGroup().addTo(map);
       points.forEach((point) => {
-        const marker = new Marker({
-          lat: point.lat,
-          lng: point.lng,
-        });
+        const marker = new Marker(
+          {
+            lat: point.lat,
+            lng: point.lng,
+          },
+          { icon: point.id === activeOfferId ? activeIcon : defaultIcon },
+        );
 
         marker.addTo(markerLayer);
       });
@@ -37,7 +56,7 @@ function Map(props: MapProps): JSX.Element {
         map.removeLayer(markerLayer);
       };
     }
-  }, [map, points]);
+  }, [map, points, activeOfferId]);
 
   return <div style={{ height: '100%', width: '100%' }} ref={mapRef}></div>;
 }
