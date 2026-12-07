@@ -1,19 +1,28 @@
+import { useState } from 'react';
 import type { City } from '../../types';
 import CityList from '../../entities/city/ui/city-list';
-import { OfferList } from '../../entities/offer';
+import { OfferList, SortingOptions } from '../../entities/offer';
+import type { SortType } from '../../entities/offer/consts/sorting';
+import { sortOffers } from '../../entities/offer/utils/sort-offers';
 import Map from '../../entities/map/ui/map';
 import { CITIES } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { changeCity } from '../../store/action';
 
 function MainPage() {
+  const [sortType, setSortType] = useState<SortType>('Popular');
+  const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const city = useAppSelector((state) => state.city);
   const allOffers = useAppSelector((state) => state.offers);
   const dispatch = useAppDispatch();
-  const offers = allOffers.filter((offer) => offer.city.title === city.title);
-  const points = offers.map((offer) => offer.location);
+  const offers = sortOffers(
+    allOffers.filter((offer) => offer.city.title === city.title),
+    sortType,
+  );
+  const points = offers.map((offer) => ({ ...offer.location, id: offer.id }));
 
   const handleCityChange = (selectedCity: City) => {
+    setActiveOfferId(null);
     dispatch(changeCity(selectedCity));
   };
 
@@ -77,27 +86,11 @@ function MainPage() {
               <b className="places__found">
                 {offers.length} places to stay in {city.title}
               </b>
-              <form className="places__sorting" action="#" method="get">
-                <span className="places__sorting-caption">Sort by</span>
-                <span className="places__sorting-type">
-                  Popular
-                  <svg className="places__sorting-arrow" width="7" height="4">
-                    <use href="#icon-arrow-select"></use>
-                  </svg>
-                </span>
-                <ul className="places__options places__options--custom places__options--opened">
-                  <li className="places__option places__option--active">
-                    Popular
-                  </li>
-                  <li className="places__option">Price: low to high</li>
-                  <li className="places__option">Price: high to low</li>
-                  <li className="places__option">Top rated first</li>
-                </ul>
-              </form>
-              <OfferList offers={offers} />
+              <SortingOptions sortType={sortType} onSortChange={setSortType} />
+              <OfferList offers={offers} setActiveOfferId={setActiveOfferId} />
             </section>
             <div className="cities__right-section">
-              <Map city={city} points={points} />
+              <Map city={city} points={points} activeOfferId={activeOfferId} />
             </div>
           </div>
         </div>

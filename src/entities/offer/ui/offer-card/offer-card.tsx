@@ -1,11 +1,11 @@
 import classNames from 'classnames';
-import type { Offer } from '../../../../types';
 import { Link } from 'react-router-dom';
+import type { Offer } from '../../../../types';
 
 type OfferPropType = {
   offer: Offer;
   isNear?: boolean;
-  setActiveOfferId: (id: string | null) => void;
+  setActiveOfferId?: (id: string | null) => void;
 };
 
 function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
@@ -13,8 +13,8 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
   return (
     <article
       className={classNames(`${prefix}__card`, 'place-card')}
-      onMouseEnter={() => setActiveOfferId(offer.id)}
-      onMouseLeave={() => setActiveOfferId(null)}
+      onMouseEnter={() => setActiveOfferId?.(offer.id)}
+      onMouseLeave={() => setActiveOfferId?.(null)}
     >
       {offer.isPremium && (
         <div className="place-card__mark">
