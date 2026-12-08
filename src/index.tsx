@@ -2,11 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 import App from './app';
-import { mockOffers } from './mocks/offers';
 import { store } from './store';
-import { loadOffers } from './store/action';
+import { fetchOffersAction } from './store/api-actions';
 
-store.dispatch(loadOffers(mockOffers));
+store.dispatch(fetchOffersAction());
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,

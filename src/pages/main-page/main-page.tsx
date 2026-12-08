@@ -16,10 +16,15 @@ function MainPage() {
   const allOffers = useAppSelector((state) => state.offers);
   const dispatch = useAppDispatch();
   const offers = sortOffers(
-    allOffers.filter((offer) => offer.city.title === city.title),
+    allOffers.filter((offer) => offer.city.name === city.title),
     sortType,
   );
-  const points = offers.map((offer) => ({ ...offer.location, id: offer.id }));
+  const points = offers.map((offer) => ({
+    id: offer.id,
+    title: offer.title,
+    lat: offer.location.latitude,
+    lng: offer.location.longitude,
+  }));
 
   const handleCityChange = (selectedCity: City) => {
     setActiveOfferId(null);

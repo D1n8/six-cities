@@ -30,7 +30,7 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
         <Link to={`offer/${offer.id}`}>
           <img
             className="place-card__image"
-            src={offer.images[0]}
+            src={offer.previewImage}
             width="260"
             height="200"
             alt="Place image"
@@ -59,7 +59,7 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
         <h2 className="place-card__name">
           <Link to={`offer/${offer.id}`}>{offer.title}</Link>
         </h2>
-        <p className="place-card__type">{offer.housingType}</p>
+        <p className="place-card__type">{offer.type}</p>
       </div>
     </article>
   );
