@@ -1,5 +1,11 @@
 import type { City } from './types';
 
+export enum AuthorizationStatus {
+  Auth = 'AUTH',
+  NoAuth = 'NO_AUTH',
+  Unknown = 'UNKNOWN',
+}
+
 export const CITIES: City[] = [
   { title: 'Paris', lat: 48.85661, lng: 2.351499, zoom: 12 },
   { title: 'Cologne', lat: 50.938361, lng: 6.959974, zoom: 12 },

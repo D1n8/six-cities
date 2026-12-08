@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Spinner from './components/spinner';
+import { AuthorizationStatus } from './consts';
 import MainPage from './pages/main-page';
 import LoginPage from './pages/login-page';
 import FavoritesPage from './pages/favorites-page';
@@ -12,10 +13,11 @@ import { useAppSelector } from './hooks';
 
 function App() {
   const offers = useAppSelector((state) => state.offers);
+  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
   const isOffersLoading = useAppSelector((state) => state.isOffersLoading);
   const hasOffersLoadingError = useAppSelector((state) => state.hasOffersLoadingError);
 
-  if (isOffersLoading) {
+  if (isOffersLoading || authorizationStatus === AuthorizationStatus.Unknown) {
     return <Spinner />;
   }
 
@@ -38,7 +40,7 @@ function App() {
         <Route
           path={routes.favorites.mask}
           element={
-            <PrivateRoute isAuth={false}>
+            <PrivateRoute>
               <FavoritesPage items={offers.filter(isFavorite)} />
             </PrivateRoute>
           }

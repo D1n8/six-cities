@@ -8,9 +8,17 @@ export type CityName =
 
 export interface User {
   name: string;
-  avatar: string;
-  isPro?: boolean;
+  email: string;
+  avatarUrl: string;
+  isPro: boolean;
 }
+
+export type AuthData = {
+  email: string;
+  password: string;
+};
+
+export type AuthInfo = User & { token: string };
 
 export interface Offer {
   id: string;
