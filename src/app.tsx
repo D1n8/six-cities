@@ -46,6 +46,7 @@ function App() {
           }
         />
         <Route path={routes.offer.mask} element={<OfferPage />} />
+        <Route path={routes.notFound.mask} element={<NotFoundPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

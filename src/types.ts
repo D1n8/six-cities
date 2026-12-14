@@ -36,6 +36,21 @@ export interface Offer {
   rating: number;
 }
 
+export type OfferDetails = Omit<Offer, 'previewImage'> & {
+  description: string;
+  bedrooms: number;
+  goods: string[];
+  host: Omit<User, 'email'>;
+  images: string[];
+  maxAdults: number;
+};
+
+export type OfferPageData = {
+  offer: OfferDetails;
+  nearbyOffers: Offer[];
+  reviews: Review[];
+};
+
 export type Location = {
   latitude: number;
   longitude: number;
@@ -44,16 +59,17 @@ export type Location = {
 
 export interface Review {
   id: string;
-  offerId: string;
-  user: {
-    name: string;
-    avatar: string;
-  };
-  rating: RatingValueType;
+  user: Omit<User, 'email'>;
+  rating: number;
   date: string;
-  dateLabel: string;
-  text: string;
+  comment: string;
 }
+
+export type ReviewData = {
+  offerId: string;
+  comment: string;
+  rating: Exclude<RatingValueType, 0>;
+};
 
 export type FavoriteOffer = Omit<Offer, 'isFavorite'> & { isFavorite: true };
 

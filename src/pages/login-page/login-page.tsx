@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
@@ -11,7 +10,9 @@ function LoginPage() {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+  const authorizationStatus = useAppSelector(
+    (state) => state.authorizationStatus,
+  );
   const dispatch = useAppDispatch();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -60,7 +61,9 @@ function LoginPage() {
             <h1 className="login__title">Sign in</h1>
             <form className="login__form form" onSubmit={handleSubmit}>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden" htmlFor="login-email">E-mail</label>
+                <label className="visually-hidden" htmlFor="login-email">
+                  E-mail
+                </label>
                 <input
                   id="login-email"
                   className="login__input form__input"
@@ -73,7 +76,9 @@ function LoginPage() {
                 />
               </div>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden" htmlFor="login-password">Password</label>
+                <label className="visually-hidden" htmlFor="login-password">
+                  Password
+                </label>
                 <input
                   id="login-password"
                   className="login__input form__input"
