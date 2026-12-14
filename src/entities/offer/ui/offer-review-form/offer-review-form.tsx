@@ -1,13 +1,38 @@
 import { Fragment, useState } from 'react';
+import type { FormEvent } from 'react';
 import { RATINGS } from '../../consts/ratings';
-import { RatingValueType } from '../../../../types';
+import type { RatingValueType } from '../../../../types';
+import { useAppDispatch } from '../../../../hooks';
+import { postReviewAction } from '../../../../store/api-actions';
 
-function OfferReviewForm() {
+function OfferReviewForm({ offerId }: { offerId: string }) {
   const [reviewText, setReviewText] = useState<string>('');
   const [rating, setRating] = useState<RatingValueType>(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const comment = reviewText.trim();
+    if (isSubmitting || rating === 0 || comment.length < 50) {
+      return;
+    }
+    setIsSubmitting(true);
+    setError(null);
+    dispatch(postReviewAction({ offerId, comment, rating })).then((result) => {
+      if (postReviewAction.fulfilled.match(result)) {
+        setReviewText('');
+        setRating(0);
+      } else {
+        setError(result.payload || 'Could not submit review. Please try again.');
+      }
+      setIsSubmitting(false);
+    });
+  };
 
   return (
-    <form className="reviews__form form" action="#" method="post">
+    <form className="reviews__form form" onSubmit={handleSubmit}>
       <label className="reviews__label form__label" htmlFor="review">
         Your review
       </label>
@@ -21,6 +46,7 @@ function OfferReviewForm() {
               id={`${value}-stars`}
               type="radio"
               checked={rating === value}
+              disabled={isSubmitting}
               onChange={() => setRating(value)}
             />
             <label
@@ -40,8 +66,11 @@ function OfferReviewForm() {
         id="review"
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
+        value={reviewText}
+        disabled={isSubmitting}
         onChange={(e) => setReviewText(e.target.value)}
       />
+      {error && <p role="alert">{error}</p>}
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
           To submit review please make sure to set
@@ -52,7 +81,7 @@ function OfferReviewForm() {
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={rating === 0 || reviewText.trim().length < 50}
+          disabled={isSubmitting || rating === 0 || reviewText.trim().length < 50}
         >
           Submit
         </button>

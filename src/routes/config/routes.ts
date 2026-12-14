@@ -15,4 +15,8 @@ export const routes = {
     mask: '/favorites',
     create: () => '/favorites',
   },
+  notFound: {
+    mask: '/404',
+    create: () => '/404',
+  },
 };
