@@ -7,16 +7,17 @@ function useMap(
   city: City,
 ): Map | null {
   const [map, setMap] = useState<Map | null>(null);
-  const isRenderedRef = useRef<boolean>(false);
+  const initialCityRef = useRef(city);
 
   useEffect(() => {
-    if (mapRef.current !== null && !isRenderedRef.current) {
+    if (mapRef.current !== null) {
+      const initialCity = initialCityRef.current;
       const instance = new Map(mapRef.current, {
         center: {
-          lat: city.lat,
-          lng: city.lng,
+          lat: initialCity.lat,
+          lng: initialCity.lng,
         },
-        zoom: 10,
+        zoom: initialCity.zoom,
       });
 
       const layer = new TileLayer(
@@ -30,9 +31,11 @@ function useMap(
       instance.addLayer(layer);
 
       setMap(instance);
-      isRenderedRef.current = true;
+      return () => {
+        instance.remove();
+      };
     }
-  }, [mapRef, city]);
+  }, [mapRef]);
 
   return map;
 }

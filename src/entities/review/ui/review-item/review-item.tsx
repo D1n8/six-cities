@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Review } from '../../../../types';
 
 function ReviewItem(props: Review) {
@@ -31,4 +32,6 @@ function ReviewItem(props: Review) {
   );
 }
 
-export default ReviewItem;
+const MemoizedReviewItem = memo(ReviewItem);
+
+export default MemoizedReviewItem;

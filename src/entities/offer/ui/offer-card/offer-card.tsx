@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 import type { Offer } from '../../../../types';
@@ -66,4 +67,6 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
   );
 }
 
-export default OfferCard;
+const MemoizedOfferCard = memo(OfferCard);
+
+export default MemoizedOfferCard;

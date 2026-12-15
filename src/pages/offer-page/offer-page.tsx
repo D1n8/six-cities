@@ -10,11 +10,15 @@ import Map from '../../entities/map/ui';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { routes } from '../../routes/config/routes';
 import { fetchOfferAction } from '../../store/api-actions';
+import { selectOfferCity, selectOfferPage, selectOfferPoints } from '../../store/offer/selectors';
+import { selectAuthorizationStatus } from '../../store/user/selectors';
 
 function OfferPage() {
   const { id } = useParams();
-  const page = useAppSelector((state) => state.offerPage);
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+  const page = useAppSelector(selectOfferPage);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const city = useAppSelector(selectOfferCity);
+  const points = useAppSelector(selectOfferPoints);
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -41,18 +45,6 @@ function OfferPage() {
   }
 
   const { offer, nearbyOffers, reviews } = page.data;
-  const city = {
-    title: offer.city.name,
-    lat: offer.city.location.latitude,
-    lng: offer.city.location.longitude,
-    zoom: offer.city.location.zoom,
-  };
-  const points = [offer, ...nearbyOffers].map((item) => ({
-    id: item.id,
-    title: item.title,
-    lat: item.location.latitude,
-    lng: item.location.longitude,
-  }));
 
   return (
     <div className="page">
@@ -166,7 +158,7 @@ function OfferPage() {
               </section>
             </div>
             <section className="offer__map map">
-              <Map city={city} points={points} />
+              {city && <Map city={city} points={points} />}
             </section>
           </div>
         </section>

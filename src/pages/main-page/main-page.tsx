@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import UserNav from '../../components/user-nav';
 import type { City } from '../../types';
@@ -11,28 +11,26 @@ import { CITIES } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { changeCity } from '../../store/action';
 import { routes } from '../../routes/config/routes';
+import { selectCity, selectCityOffers } from '../../store/offers/selectors';
 
 function MainPage() {
   const [sortType, setSortType] = useState<SortType>('Popular');
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const city = useAppSelector((state) => state.city);
-  const allOffers = useAppSelector((state) => state.offers);
+  const city = useAppSelector(selectCity);
+  const cityOffers = useAppSelector(selectCityOffers);
   const dispatch = useAppDispatch();
-  const offers = sortOffers(
-    allOffers.filter((offer) => offer.city.name === city.title),
-    sortType,
-  );
-  const points = offers.map((offer) => ({
+  const offers = useMemo(() => sortOffers(cityOffers, sortType), [cityOffers, sortType]);
+  const points = useMemo(() => cityOffers.map((offer) => ({
     id: offer.id,
     title: offer.title,
     lat: offer.location.latitude,
     lng: offer.location.longitude,
-  }));
+  })), [cityOffers]);
 
-  const handleCityChange = (selectedCity: City) => {
+  const handleCityChange = useCallback((selectedCity: City) => {
     setActiveOfferId(null);
     dispatch(changeCity(selectedCity));
-  };
+  }, [dispatch]);
 
   return (
     <div className="page page--gray page--main">

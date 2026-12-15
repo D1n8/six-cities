@@ -4,6 +4,7 @@ import { AuthorizationStatus } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { routes } from '../../routes/config/routes';
 import { loginAction } from '../../store/api-actions';
+import { selectAuthorizationStatus } from '../../store/user/selectors';
 
 function LoginPage() {
   const [email, setEmail] = useState('');
@@ -11,7 +12,7 @@ function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const authorizationStatus = useAppSelector(
-    (state) => state.authorizationStatus,
+    selectAuthorizationStatus,
   );
   const dispatch = useAppDispatch();
 

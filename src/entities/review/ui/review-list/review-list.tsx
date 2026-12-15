@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Review } from '../../../../types';
 import ReviewItem from '../review-item';
 
@@ -16,4 +17,6 @@ function ReviewList({ list }: { list: Review[] }) {
   );
 }
 
-export default ReviewList;
+const MemoizedReviewList = memo(ReviewList);
+
+export default MemoizedReviewList;
