@@ -7,15 +7,15 @@ import FavoritesPage from './pages/favorites-page';
 import OfferPage from './pages/offer-page';
 import NotFoundPage from './pages/not-found-page';
 import PrivateRoute from './routes/private-route';
-import { isFavorite } from './entities/favorite/utils/is-favorite';
 import { routes } from './routes/config/routes';
 import { useAppSelector } from './hooks';
+import { selectAuthorizationStatus } from './store/user/selectors';
+import { selectHasOffersLoadingError, selectIsOffersLoading } from './store/offers/selectors';
 
 function App() {
-  const offers = useAppSelector((state) => state.offers);
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
-  const isOffersLoading = useAppSelector((state) => state.isOffersLoading);
-  const hasOffersLoadingError = useAppSelector((state) => state.hasOffersLoadingError);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const isOffersLoading = useAppSelector(selectIsOffersLoading);
+  const hasOffersLoadingError = useAppSelector(selectHasOffersLoadingError);
 
   if (isOffersLoading || authorizationStatus === AuthorizationStatus.Unknown) {
     return <Spinner />;
@@ -41,7 +41,7 @@ function App() {
           path={routes.favorites.mask}
           element={
             <PrivateRoute>
-              <FavoritesPage items={offers.filter(isFavorite)} />
+              <FavoritesPage />
             </PrivateRoute>
           }
         />

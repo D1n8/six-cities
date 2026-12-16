@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthorizationStatus } from '../../consts';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { routes } from '../../routes/config/routes';
 import { logoutAction } from '../../store/api-actions';
+import { selectAuthorizationStatus, selectUser } from '../../store/user/selectors';
+import { selectFavoriteCount } from '../../store/offers/selectors';
 
 function UserNav() {
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
-  const user = useAppSelector((state) => state.user);
-  const favoriteCount = useAppSelector((state) => state.offers.filter((offer) => offer.isFavorite).length);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const user = useAppSelector(selectUser);
+  const favoriteCount = useAppSelector(selectFavoriteCount);
   const dispatch = useAppDispatch();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [hasLogoutError, setHasLogoutError] = useState(false);
@@ -69,4 +71,6 @@ function UserNav() {
   );
 }
 
-export default UserNav;
+const MemoizedUserNav = memo(UserNav);
+
+export default MemoizedUserNav;

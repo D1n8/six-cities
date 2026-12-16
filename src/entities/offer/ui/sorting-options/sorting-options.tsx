@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import classNames from 'classnames';
 import { SORT_OPTIONS } from '../../consts/sorting';
 import type { SortType } from '../../consts/sorting';
@@ -54,4 +54,6 @@ function SortingOptions({ sortType, onSortChange }: SortingOptionsProps) {
   );
 }
 
-export default SortingOptions;
+const MemoizedSortingOptions = memo(SortingOptions);
+
+export default MemoizedSortingOptions;

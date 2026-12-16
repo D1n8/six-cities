@@ -1,17 +1,13 @@
 import { Link } from 'react-router-dom';
 import UserNav from '../../components/user-nav';
 import { FavoriteList } from '../../entities/favorite';
-import { groupFavoritesByCity } from '../../entities/favorite/utils/group-favorites-by-city';
-import type { CityName, FavoriteOffer } from '../../types';
 import { routes } from '../../routes/config/routes';
+import { useAppSelector } from '../../hooks';
+import { selectFavoriteCities, selectFavoriteGroups } from '../../store/offers/selectors';
 
-type FavoritesProp = { items: FavoriteOffer[] };
-
-function FavoritesPage({ items }: FavoritesProp) {
-  const grouped = groupFavoritesByCity(items);
-  const cities = (Object.keys(grouped) as CityName[]).sort((a, b) =>
-    a.localeCompare(b),
-  );
+function FavoritesPage() {
+  const grouped = useAppSelector(selectFavoriteGroups);
+  const cities = useAppSelector(selectFavoriteCities);
 
   return (
     <div className="page">

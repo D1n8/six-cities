@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import classNames from 'classnames';
 import type { Offer } from '../../../../types';
 import OfferCard from '../offer-card';
@@ -29,4 +30,6 @@ function OfferList({ offers, isNear, setActiveOfferId }: OfferListType) {
   );
 }
 
-export default OfferList;
+const MemoizedOfferList = memo(OfferList);
+
+export default MemoizedOfferList;

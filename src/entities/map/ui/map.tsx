@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { memo, useRef, useEffect } from 'react';
 import { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import useMap from '../hooks/use-map';
@@ -30,12 +30,14 @@ function Map(props: MapProps): JSX.Element {
 
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
+  const markersRef = useRef<{ id?: string; marker: Marker }[]>([]);
+  const { lat, lng, zoom } = city;
 
   useEffect(() => {
     if (map) {
-      map.setView({ lat: city.lat, lng: city.lng }, city.zoom);
+      map.setView({ lat, lng }, zoom);
     }
-  }, [map, city]);
+  }, [map, lat, lng, zoom]);
 
   useEffect(() => {
     if (map) {
@@ -46,19 +48,32 @@ function Map(props: MapProps): JSX.Element {
             lat: point.lat,
             lng: point.lng,
           },
-          { icon: point.id === activeOfferId ? activeIcon : defaultIcon },
+          { icon: defaultIcon },
         );
 
         marker.addTo(markerLayer);
+        markersRef.current.push({ id: point.id, marker });
       });
 
       return () => {
         map.removeLayer(markerLayer);
+        markersRef.current = [];
       };
     }
+  }, [map, points]);
+
+  useEffect(() => {
+    markersRef.current.forEach(({ id, marker }) => {
+      const icon = id === activeOfferId ? activeIcon : defaultIcon;
+      if (marker.options.icon !== icon) {
+        marker.setIcon(icon);
+      }
+    });
   }, [map, points, activeOfferId]);
 
   return <div style={{ height: '100%', width: '100%' }} ref={mapRef}></div>;
 }
 
-export default Map;
+const MemoizedMap = memo(Map);
+
+export default MemoizedMap;
