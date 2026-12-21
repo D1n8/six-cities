@@ -1,8 +1,8 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { CITIES } from '../../consts';
+import { AuthorizationStatus, CITIES } from '../../consts';
 import type { City, Offer } from '../../types';
-import { changeCity, loadOffers } from '../action';
-import { fetchOffersAction } from '../api-actions';
+import { changeCity, loadOffers, requireAuthorization } from '../action';
+import { changeFavoriteAction, fetchFavoritesAction, fetchOffersAction } from '../api-actions';
 
 type OffersState = {
   city: City;
@@ -25,6 +25,25 @@ export const offersReducer = createReducer(initialState, (builder) => {
     })
     .addCase(loadOffers, (state, action) => {
       state.offers = action.payload;
+    })
+    .addCase(requireAuthorization, (state, action) => {
+      if (action.payload !== AuthorizationStatus.Auth) {
+        state.offers.forEach((offer) => {
+          offer.isFavorite = false;
+        });
+      }
+    })
+    .addCase(fetchFavoritesAction.fulfilled, (state, action) => {
+      const ids = new Set(action.payload.map((offer) => offer.id));
+      state.offers.forEach((offer) => {
+        offer.isFavorite = ids.has(offer.id);
+      });
+    })
+    .addCase(changeFavoriteAction.fulfilled, (state, action) => {
+      const offer = state.offers.find((item) => item.id === action.payload.id);
+      if (offer) {
+        offer.isFavorite = action.payload.isFavorite;
+      }
     })
     .addCase(fetchOffersAction.pending, (state) => {
       state.isOffersLoading = true;

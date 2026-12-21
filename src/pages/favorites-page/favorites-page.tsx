@@ -1,13 +1,26 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import Spinner from '../../components/spinner';
 import UserNav from '../../components/user-nav';
 import { FavoriteList } from '../../entities/favorite';
 import { routes } from '../../routes/config/routes';
-import { useAppSelector } from '../../hooks';
-import { selectFavoriteCities, selectFavoriteGroups } from '../../store/offers/selectors';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { fetchFavoritesAction } from '../../store/api-actions';
+import { selectFavoriteCities, selectFavoriteGroups, selectFavoritesStatus } from '../../store/favorites/selectors';
 
 function FavoritesPage() {
   const grouped = useAppSelector(selectFavoriteGroups);
   const cities = useAppSelector(selectFavoriteCities);
+  const status = useAppSelector(selectFavoritesStatus);
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    dispatch(fetchFavoritesAction());
+  }, [dispatch]);
+
+  if (status === 'idle' || status === 'loading') {
+    return <Spinner />;
+  }
 
   return (
     <div className="page">
@@ -34,9 +47,13 @@ function FavoritesPage() {
         <div className="page__favorites-container container">
           <section className="favorites">
             <h1 className="favorites__title">Saved listing</h1>
-            {cities.length === 0 ? (
+            {status === 'error' && (
+              <p role="alert">Could not load favorites. Please try again later.</p>
+            )}
+            {status !== 'error' && cities.length === 0 && (
               <p className="favorites__empty">Nothing yet saved</p>
-            ) : (
+            )}
+            {status !== 'error' && cities.length > 0 && (
               <FavoriteList cities={cities} grouped={grouped} />
             )}
           </section>

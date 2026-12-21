@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
+import classNames from 'classnames';
 import { Link } from 'react-router-dom';
+import EmptyOffers from '../../components/empty-offers';
 import UserNav from '../../components/user-nav';
 import type { City } from '../../types';
 import CityList from '../../entities/city/ui/city-list';
@@ -20,6 +22,7 @@ function MainPage() {
   const cityOffers = useAppSelector(selectCityOffers);
   const dispatch = useAppDispatch();
   const offers = useMemo(() => sortOffers(cityOffers, sortType), [cityOffers, sortType]);
+  const isEmpty = offers.length === 0;
   const points = useMemo(() => cityOffers.map((offer) => ({
     id: offer.id,
     title: offer.title,
@@ -53,7 +56,11 @@ function MainPage() {
         </div>
       </header>
 
-      <main className="page__main page__main--index">
+      <main
+        className={classNames('page__main', 'page__main--index', {
+          'page__main--index-empty': isEmpty,
+        })}
+      >
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
@@ -66,19 +73,21 @@ function MainPage() {
         </div>
 
         <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">
-                {offers.length} places to stay in {city.title}
-              </b>
-              <SortingOptions sortType={sortType} onSortChange={setSortType} />
-              <OfferList offers={offers} setActiveOfferId={setActiveOfferId} />
-            </section>
-            <div className="cities__right-section">
-              <Map city={city} points={points} activeOfferId={activeOfferId} />
+          {isEmpty ? <EmptyOffers cityName={city.title} /> : (
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">
+                  {offers.length} places to stay in {city.title}
+                </b>
+                <SortingOptions sortType={sortType} onSortChange={setSortType} />
+                <OfferList offers={offers} setActiveOfferId={setActiveOfferId} />
+              </section>
+              <div className="cities__right-section">
+                <Map city={city} points={points} activeOfferId={activeOfferId} />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>

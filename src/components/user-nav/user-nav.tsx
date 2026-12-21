@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { routes } from '../../routes/config/routes';
 import { logoutAction } from '../../store/api-actions';
 import { selectAuthorizationStatus, selectUser } from '../../store/user/selectors';
-import { selectFavoriteCount } from '../../store/offers/selectors';
+import { selectFavoriteCount } from '../../store/favorites/selectors';
 
 function UserNav() {
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
