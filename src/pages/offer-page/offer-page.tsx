@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import classNames from 'classnames';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import BookmarkButton from '../../components/bookmark-button';
 import Spinner from '../../components/spinner';
 import UserNav from '../../components/user-nav';
 import { AuthorizationStatus } from '../../consts';
@@ -89,12 +90,7 @@ function OfferPage() {
                 <h1 className="offer__name">
                   {offer.title}
                 </h1>
-                <button className="offer__bookmark-button button" type="button">
-                  <svg className="offer__bookmark-icon" width="31" height="33">
-                    <use href="#icon-bookmark"></use>
-                  </svg>
-                  <span className="visually-hidden">To bookmarks</span>
-                </button>
+                <BookmarkButton offerId={offer.id} isFavorite={offer.isFavorite} isOffer />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">

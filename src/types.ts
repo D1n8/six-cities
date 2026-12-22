@@ -73,6 +73,11 @@ export type ReviewData = {
 
 export type FavoriteOffer = Omit<Offer, 'isFavorite'> & { isFavorite: true };
 
+export type FavoriteData = {
+  offerId: string;
+  isFavorite: boolean;
+};
+
 export type RatingValueType = 0 | 1 | 2 | 3 | 4 | 5;
 export type RatingType = {
   value: RatingValueType;

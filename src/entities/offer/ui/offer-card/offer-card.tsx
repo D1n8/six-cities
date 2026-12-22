@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import classNames from 'classnames';
 import { Link } from 'react-router-dom';
+import BookmarkButton from '../../../../components/bookmark-button';
 import type { Offer } from '../../../../types';
 import { routes } from '../../../../routes/config/routes';
 
@@ -45,12 +46,7 @@ function OfferCard({ offer, isNear, setActiveOfferId }: OfferPropType) {
             <b className="place-card__price-value">&euro;{offer.price}</b>
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
-          <button className="place-card__bookmark-button button" type="button">
-            <svg className="place-card__bookmark-icon" width="18" height="19">
-              <use href="#icon-bookmark"></use>
-            </svg>
-            <span className="visually-hidden">To bookmarks</span>
-          </button>
+          <BookmarkButton offerId={offer.id} isFavorite={offer.isFavorite} />
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">

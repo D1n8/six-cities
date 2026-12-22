@@ -2,13 +2,22 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { isAxiosError } from 'axios';
 import type { AxiosInstance } from 'axios';
 import { AuthorizationStatus } from '../consts';
-import { dropToken, saveToken } from '../services/token';
-import type { AuthData, AuthInfo, Offer, OfferDetails, OfferPageData, Review, ReviewData } from '../types';
+import { dropToken, getToken, saveToken } from '../services/token';
+import type { AuthData, AuthInfo, FavoriteData, FavoriteOffer, Offer, OfferDetails, OfferPageData, Review, ReviewData } from '../types';
 import { loadOffers, requireAuthorization, setUser } from './action';
 
 type ApiError = {
   message: string;
   details?: { messages: string[] }[];
+};
+
+type FavoritesRequestState = {
+  favorites: {
+    status: string;
+    pendingIds: string[];
+    offers: FavoriteOffer[];
+    revision: number;
+  };
 };
 
 export const fetchOffersAction = createAsyncThunk<void, undefined, {
@@ -21,8 +30,64 @@ export const fetchOffersAction = createAsyncThunk<void, undefined, {
   },
 );
 
+export const fetchFavoritesAction = createAsyncThunk<FavoriteOffer[], undefined, {
+  extra: AxiosInstance;
+  state: FavoritesRequestState;
+  rejectValue: 'unauthorized' | 'error';
+}>(
+  'favorites/fetchFavorites',
+  async (_arg, { dispatch, extra: api, getState, rejectWithValue }) => {
+    const requestToken = getToken();
+    const revision = getState().favorites.revision;
+    try {
+      const { data } = await api.get<FavoriteOffer[]>('/favorite');
+      if (getToken() !== requestToken) {
+        return rejectWithValue('error');
+      }
+      return getState().favorites.revision === revision ? data : getState().favorites.offers;
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401 && getToken() === requestToken) {
+        dropToken();
+        dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+        return rejectWithValue('unauthorized');
+      }
+      return rejectWithValue('error');
+    }
+  },
+  { condition: (_arg, { getState }) => getState().favorites.status !== 'loading' },
+);
+
+export const changeFavoriteAction = createAsyncThunk<Offer, FavoriteData, {
+  extra: AxiosInstance;
+  state: FavoritesRequestState;
+  rejectValue: 'unauthorized' | 'error';
+}>(
+  'favorites/changeFavorite',
+  async ({ offerId, isFavorite }, { dispatch, extra: api, rejectWithValue }) => {
+    const requestToken = getToken();
+    try {
+      const { data } = await api.post<Offer>(`/favorite/${offerId}/${Number(isFavorite)}`);
+      return getToken() === requestToken ? data : rejectWithValue('error');
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401 && getToken() === requestToken) {
+        dropToken();
+        dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+        return rejectWithValue('unauthorized');
+      }
+      return rejectWithValue('error');
+    }
+  },
+  {
+    condition: ({ offerId }, { getState }) => {
+      const { status, pendingIds } = getState().favorites;
+      return status !== 'loading' && !pendingIds.includes(offerId);
+    },
+  },
+);
+
 export const checkAuthAction = createAsyncThunk<void, undefined, {
   extra: AxiosInstance;
+  state: FavoritesRequestState;
 }>(
   'user/checkAuth',
   async (_arg, { dispatch, extra: api }) => {
@@ -32,6 +97,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, {
       saveToken(token);
       dispatch(setUser(user));
       dispatch(requireAuthorization(AuthorizationStatus.Auth));
+      dispatch(fetchFavoritesAction());
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
         dropToken();
@@ -44,6 +110,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, {
 
 export const loginAction = createAsyncThunk<void, AuthData, {
   extra: AxiosInstance;
+  state: FavoritesRequestState;
   rejectValue: string;
 }>(
   'user/login',
@@ -54,6 +121,7 @@ export const loginAction = createAsyncThunk<void, AuthData, {
       saveToken(token);
       dispatch(setUser(user));
       dispatch(requireAuthorization(AuthorizationStatus.Auth));
+      dispatch(fetchFavoritesAction());
     } catch (error) {
       if (isAxiosError<ApiError>(error)) {
         const data = error.response?.data;
