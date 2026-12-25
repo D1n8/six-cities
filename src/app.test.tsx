@@ -21,6 +21,22 @@ function renderAt(path: string, state: RootState = makeState()) {
 describe('Маршрутизация приложения', () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
 
+  it('Показывает спиннер, пока загружаются предложения', () => {
+    const state = makeState();
+    state.offers = { ...state.offers, isOffersLoading: true };
+    renderAt('/', state);
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Main page' })).not.toBeInTheDocument();
+  });
+
+  it('Показывает сообщение при ошибке загрузки предложений', () => {
+    const state = makeState();
+    state.offers = { ...state.offers, hasOffersLoadingError: true };
+    renderAt('/', state);
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load offers');
+    expect(screen.queryByRole('heading', { name: 'Main page' })).not.toBeInTheDocument();
+  });
+
   it('Отображает главную страницу по маршруту /', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { name: 'Main page' })).toBeInTheDocument();

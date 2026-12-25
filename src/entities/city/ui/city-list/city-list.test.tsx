@@ -1,8 +1,17 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { CITIES } from '../../../../consts';
 import CityList from './city-list';
 
 describe('Отрисовка списка городов', () => {
+  it('Передаёт выбранный город обработчику при нажатии на ссылку', async () => {
+    const onCityChange = vi.fn();
+    render(<CityList cities={CITIES} selectedCity="Paris" onCityChange={onCityChange} />);
+    await userEvent.click(screen.getByRole('link', { name: CITIES[3].title }));
+    expect(onCityChange).toHaveBeenCalledTimes(1);
+    expect(onCityChange).toHaveBeenCalledWith(CITIES[3]);
+  });
+
   it('Отображает все шесть городов', () => {
     render(<CityList cities={CITIES} selectedCity="Paris" onCityChange={vi.fn()} />);
     expect(screen.getAllByRole('listitem')).toHaveLength(6);

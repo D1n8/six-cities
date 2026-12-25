@@ -1,9 +1,22 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { nearbyOffer, offer } from '../../../../test-utils/fixtures';
 import { renderWithProviders } from '../../../../test-utils/render';
 import OfferList from './offer-list';
 
 describe('Отрисовка списка предложений', () => {
+  it('Передаёт обработчик наведения каждой карточке списка', async () => {
+    const onHover = vi.fn();
+    renderWithProviders(<OfferList offers={[offer, nearbyOffer]} setActiveOfferId={onHover} />);
+    const cards = screen.getAllByRole('article');
+    await userEvent.hover(cards[1]);
+    expect(onHover).toHaveBeenLastCalledWith(nearbyOffer.id);
+    await userEvent.unhover(cards[1]);
+    expect(onHover).toHaveBeenLastCalledWith(null);
+    await userEvent.hover(cards[0]);
+    expect(onHover).toHaveBeenLastCalledWith(offer.id);
+  });
+
   it('Отображает каждое предложение', () => {
     renderWithProviders(<OfferList offers={[offer, nearbyOffer]} />);
     expect(screen.getAllByRole('article')).toHaveLength(2);
